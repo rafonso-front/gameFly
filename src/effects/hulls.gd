@@ -36,7 +36,11 @@ func mesh(model: int, body: int, paint: Color, alien=null) -> ArrayMesh:
 		else:
 			_wing(geo,model,body,side,paint,glow)
 		_engine(geo,body,side,paint,glow)
-		_cannon(geo,side,glow)
+		if model != 0 or body != 1:
+			_cannon(geo,side,glow)
+	if model == 0 and body == 1:
+		geo.shell(0,8,[[54,2,2],[48,4,4],[32,5,5]],GRAPHITE,METAL)
+		geo.strip(0,51,13,4,5,glow,LIGHT)
 	_fuselage(geo,model,body,paint,glow)
 	cache[key] = geo.bake(material)
 	return cache[key]

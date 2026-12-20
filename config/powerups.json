@@ -1,5 +1,6 @@
 {
   "first_at": 2.0,
+  "lead": 440,
   "kills_per_drop": 5,
   "life": 9.0,
   "fall_speed": 300,

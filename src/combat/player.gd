@@ -115,7 +115,7 @@ func tick(dt):
 		for j in range(int(weapon.count)):
 			var lane = j-(weapon.count-1)*.5
 			var speed = Vector2.UP.rotated(lane*weapon.spread)*weapon.velocity
-			var origin = pos + Frame.gun(lane,bank)
+			var origin = pos + Frame.gun(lane,bank,ship.id)
 			pool.emit_shot(origin,speed,hit_value,true,Color.GOLD if critical else primary_color,false,primary_kind)
 		sound.emit("fire")
 	if support_clock <= 0:

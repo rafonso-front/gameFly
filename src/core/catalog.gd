@@ -19,3 +19,15 @@ func read(key: String):
 	if data == null:
 		push_error("Configuração ausente ou inválida em " + path)
 	return data
+
+func unlock_stage(ship) -> int:
+	for i in range(campaign.size()):
+		if campaign[i].reward == ship.id:
+			return i
+	return -1
+
+func reward_index(stage: int) -> int:
+	for i in range(fleet.size()):
+		if fleet[i].id == campaign[stage].reward:
+			return i
+	return -1

@@ -24,7 +24,7 @@ func tick(dt,player,pool):
 	time += dt
 	notice = maxf(0,notice-dt)
 	if serial == 0 and time >= config.first_at:
-		drop(Vector2(player.pos.x,player.pos.y-290))
+		drop(Vector2(player.pos.x,player.pos.y-config.lead))
 	for i in range(drops.size()-1,-1,-1):
 		var pickup = drops[i]
 		pickup.remaining -= dt

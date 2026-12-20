@@ -6,6 +6,8 @@ const MUTED = Color("a8c0db")
 const GOLD = Color("ffc377")
 const INK = Color("031521")
 const PANEL = Color("0d2036f5")
+signal navigate(page)
+var underlay = Node2D.new()
 var audio
 
 func _ready():
@@ -13,9 +15,24 @@ func _ready():
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func clear():
-	for widget in get_children():
-		remove_child(widget)
-		widget.queue_free()
+	for layer in [self,underlay]:
+		for widget in layer.get_children():
+			layer.remove_child(widget)
+			widget.queue_free()
+
+func nav(selected):
+	for i in range(3):
+		var page = ["hangar","map","tree"][i]
+		var title = ["Hangar","Campanha","Piloto"][i]
+		button(title,navigate.emit.bind(page),26+226*i,1374,216,88,page == selected,true,24)
+
+func hotspot(action,x,y,w,h,caption):
+	var b = button("",action,x,y,w,h)
+	b.accessibility_name = caption
+	b.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("hover",style(Color(ICE,.035),Color(ICE,.50)))
+	b.add_theme_stylebox_override("pressed",style(Color(ICE,.13),ICE))
+	return b
 
 func place(item,x,y,w,h):
 	item.position = Vector2(x,y)

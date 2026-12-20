@@ -4,6 +4,7 @@ const PATH = "user://pilot.json"
 var state = {"credits": 0, "xp": 0, "owned": {"v01": 0}, "ship": 0,
 	"skills": [0,0,0], "stage": 0, "best": {}, "sound": true, "support": {}}
 var catalog
+var new_ship = -1
 
 func _init(data):
 	catalog = data
@@ -13,6 +14,20 @@ func _init(data):
 			if saved is Dictionary and saved.has("owned") and saved.has("skills"):
 				state.merge(saved, true)
 				break
+	# O índice antigo identifica os setores anteriores já vencidos. O recorde
+	# da última fase também pode ser de uma derrota e não comprova a vitória.
+	state.cleared = clampi(int(state.get("cleared",state.stage)),0,catalog.campaign.size())
+	for i in range(state.cleared):
+		_grant(i)
+
+func _grant(stage: int) -> int:
+	var reward = catalog.campaign[stage].reward
+	if state.owned.has(reward):
+		return -1
+	var index = catalog.reward_index(stage)
+	if index >= 0:
+		state.owned[reward] = 0
+	return index
 
 func save():
 	var file = FileAccess.open(PATH + ".tmp", FileAccess.WRITE)
@@ -62,7 +77,7 @@ func cost(ship):
 func equip(index):
 	var ship = catalog.fleet[index]
 	if not state.owned.has(ship.id):
-		if state.credits < ship.price:
+		if catalog.unlock_stage(ship) >= 0 or state.credits < ship.price:
 			return
 		state.credits -= ship.price
 		state.owned[ship.id] = 0
@@ -81,7 +96,10 @@ func award(stage, score, victory):
 	state.credits += reward
 	state.xp += int(reward * 0.6)
 	state.best[str(stage)] = maxi(int(state.best.get(str(stage),0)), score)
+	new_ship = -1
 	if victory:
+		new_ship = _grant(stage)
+		state.cleared = maxi(int(state.cleared),stage+1)
 		state.stage = mini(catalog.campaign.size()-1, maxi(int(state.stage), stage+1))
 	save()
 	return reward

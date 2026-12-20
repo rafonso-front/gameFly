@@ -80,6 +80,10 @@ func _physics_process(dt):
 
 func _draw():
 	for foe in encounter.foes:
+		if foe.age < 0:
+			continue
+		if foe.timer <= .38 and foe.hp > 0:
+			_charge(foe)
 		if foe.laser > 0:
 			var start = Vector2(foe.beam_x,foe.pos.y)
 			var end = Vector2(foe.beam_x,1560)
@@ -100,6 +104,17 @@ func _draw():
 		for foe in encounter.foes:
 			draw_line(pos,foe.pos,Color(.35,.76,1,.4),38)
 			draw_line(pos,foe.pos,Color.WHITE,9)
+
+# A contração no emissor antecipa a saraivada, sem ocupar a rota de fuga.
+func _charge(foe):
+	var heat = clampf(1.0-foe.timer/.38,0,1)
+	var radius = (23.0-heat*15.0)*foe.scale
+	var color = Color(1.0,.62,.22,.35+.65*heat)
+	var start = foe.age*5
+	for i in range(3):
+		draw_arc(foe.pos,radius,start,start+1.6,10,color,2,true)
+		start += TAU/3.0
+	draw_circle(foe.pos,(2.0+4.0*heat)*foe.scale,color,true,-1,true)
 
 func _draw_sight():
 	var pos = player.pos

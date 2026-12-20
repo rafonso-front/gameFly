@@ -64,12 +64,15 @@ func blast(p: Vector2, radius: float, tint: Color):
 		spark(p,dir*speed,tint.lightened(variation*0.35),Vector2(5,13+burst*0.23),0.12+variation*0.24)
 
 func draw_frame(dt: float, slots: Array, count: int, pilot):
+	var plasma = pilot.ship.id == "v02"
+	var exhaust = Color("38e069") if plasma else Color("1baeff")
+	var afterburner = Color("c9ff5b") if plasma else Color("51fbff")
 	for side in [-1,1]:
 		var start = pilot.pos + Frame.exhaust(int(pilot.ship.body),side,pilot.bank)
 		var phase = pilot.flight_time*39.0+side
 		var length = 57.0+6.0*sin(phase)+13.0*absf(pilot.bank)
-		lights.put(start+Vector2.DOWN*length*0.5,Vector2.UP,28,length,Color("1baeff"),Color(2,1.0,phase,0))
-		lights.put(start,Vector2.UP,40,25,Color("51fbff"),Color(0,0.85,0,0))
+		lights.put(start+Vector2.DOWN*length*0.5,Vector2.UP,28,length,exhaust,Color(2,1.0,phase,0))
+		lights.put(start,Vector2.UP,40,25,afterburner,Color(0,0.85,0,0))
 	for i in range(count):
 		var shot = slots[i]
 		var shape: Vector3 = Style.SHAPES[shot.kind]

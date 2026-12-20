@@ -19,5 +19,9 @@ static func mount(x: float, y: float, z: float, bank: float) -> Vector2:
 static func exhaust(body: int, side: int, bank: float) -> Vector2:
 	return mount(side * engine_x(body), NOZZLE_Y, 9.0, bank)
 
-static func gun(lane: float, bank: float) -> Vector2:
+static func gun(lane: float, bank: float, ship_id: String) -> Vector2:
+	if ship_id == "v02":
+		if is_zero_approx(lane):
+			return mount(0,51,10,bank)
+		return mount(lane*45,32,18,bank)
 	return mount(lane * 19.0, MUZZLE_Y, 11.0, bank)

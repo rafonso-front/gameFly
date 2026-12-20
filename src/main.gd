@@ -12,6 +12,7 @@ var view = preload("res://src/effects/fleet_view.gd").new()
 var ui = preload("res://src/ui/console.gd").new()
 var hangar = preload("res://src/ui/hangar.gd").new(ui,data,profile,view)
 var pilot = preload("res://src/ui/pilot.gd").new(ui,profile)
+var campaign = preload("res://src/ui/campaign.gd").new(ui,data,profile,view)
 var stage = 0
 var battle
 var hud
@@ -22,13 +23,14 @@ func _ready():
 	add_child(audio)
 	audio.enabled = profile.state.sound
 	add_child(orbit)
+	add_child(ui.underlay)
 	add_child(view)
 	ui.audio = audio
 	add_child(ui)
-	hangar.open_campaign.connect(map)
-	hangar.open_pilot.connect(tree)
+	ui.navigate.connect(navigate)
+	campaign.launch.connect(launch_stage)
+	hangar.mission.connect(inspect_sector)
 	hangar.change_sound.connect(toggle_sound)
-	pilot.close.connect(home)
 	hangar.open_credits.connect(credits)
 	stage = int(profile.state.stage)
 	home()
@@ -45,14 +47,22 @@ func switch(next):
 	orbit.traveling = next == "battle"
 	orbit.set_stage(stage,data.campaign[stage])
 
+func navigate(next):
+	match next:
+		"hangar": home()
+		"map": map()
+		"tree": tree()
+
 func home():
 	switch("hangar")
-	hangar.show_ship(int(profile.state.ship))
+	hangar.show_grid(hangar.page)
 
 func _process(dt):
 	time += dt
 	if page == "hangar":
 		hangar.animate(time)
+	elif page == "map":
+		campaign.animate(time)
 	if hud:
 		hud.update()
 
@@ -87,25 +97,18 @@ func credits():
 	back()
 
 func map():
+	inspect_sector(stage)
+
+func inspect_sector(i):
 	switch("map")
-	ui.label("C A M P A N H A",36,109,650,75,39)
-	ui.label("Nave equipada    /    "+data.fleet[int(profile.state.ship)].name,32,190,656,59,25,ui.ICE)
-	for i in range(data.campaign.size()):
-		var sector = data.campaign[i]
-		var active = i <= profile.state.stage
-		var title = "%02d      %s" % [i+1,sector.name]
-		var detail = "Recorde   %07d" % int(profile.state.best.get(str(i),0)) if active else "Bloqueado"
-		var x = 44 if i%2 == 0 else 126
-		var y = 297+i*167
-		ui.button(title+"\n"+detail,launch_stage.bind(i),x,y,550,127,i==stage,active,25)
-		if i > 0:
-			ui.panel(358,y-40,4,40,ui.ICE if active else ui.MUTED)
-	back()
+	campaign.show_map(i)
 
 func back():
 	ui.button("‹    HANGAR",home,34,1375,652,86)
 
 func launch_stage(index):
+	if index < 0 or index > profile.state.stage:
+		return
 	stage = index
 	switch("battle")
 	battle = Battle.new()
@@ -143,12 +146,21 @@ func finish(victory,score):
 	ui.label("VITÓRIA" if victory else "NAVE PERDIDA",26,453,668,107,60)
 	ui.label("%07d PTS" % score,30,635,660,70,43)
 	ui.label("+%d CR      +%d XP" % [reward,int(reward*.6)],35,736,650,65,30,ui.GOLD)
+	if profile.new_ship >= 0:
+		var name_unlocked = data.fleet[profile.new_ship].name
+		ui.button("Nave liberada   ·   "+name_unlocked+"   ›",inspect_reward,62,847,596,90)
 	if victory and stage < data.campaign.size()-1:
 		stage += 1
 		ui.button("PRÓXIMO SETOR",launch_stage.bind(stage),62,989,596,97,true)
 	else:
 		ui.button("JOGAR NOVAMENTE",launch_stage.bind(stage),62,989,596,97,true)
-	ui.button("HANGAR",home,62,1120,596,97)
+	ui.button("VER CAMPANHA",map,62,1120,596,97)
+	ui.nav("")
+
+func inspect_reward():
+	switch("hangar")
+	hangar.change_filter(2)
+	hangar.show_ship(profile.new_ship)
 
 func _notification(what):
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and page == "battle":
@@ -159,4 +171,7 @@ func _input(event):
 		match page:
 			"battle": pause_battle()
 			"pause": resume()
-			"tree","map","credits": home()
+			"tree","map","credits","results": home()
+			"hangar":
+				if hangar.in_detail:
+					hangar.back_to_grid()

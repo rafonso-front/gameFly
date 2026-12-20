@@ -30,7 +30,7 @@ func update():
 	health.color = ui.ICE if pilot.hp > pilot.max_hp*.3 else Color.CORAL
 	score.text = "%07d" % wave.score
 	title.text = wave.sector.boss if wave.wave > wave.plan.size() else "ONDA  %d / %d" % [maxi(1,wave.wave),wave.plan.size()]
-	ability.disabled = pilot.cooldown > 0 or wave.foes.is_empty()
+	ability.disabled = not pilot.can_activate(wave.foes)
 	ability.text = "%d s" % ceili(pilot.cooldown) if pilot.cooldown > 0 else pilot.ship.ability.to_upper()
 	var drops = fight.pickups
 	guide.visible = true

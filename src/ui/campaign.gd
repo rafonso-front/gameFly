@@ -77,7 +77,8 @@ func _mission():
 	var owned = profile.state.owned.has(reward.id)
 	var title = "REPETIR SETOR" if selected < profile.state.cleared else "INICIAR MISSÃO"
 	var kind = Alien.PAINT.size()+selected
-	view.spawn(-4,(kind+3)%10,kind%5,Alien.PAINT[selected],Alien.new(kind,0))
+	var boss = Alien.new(kind,0)
+	view.spawn(-4,boss.model,boss.body,boss.paint,boss)
 	animate(0.0)
 	var panel = ColorRect.new()
 	panel.position = Vector2(26,951)

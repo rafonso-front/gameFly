@@ -5,6 +5,7 @@ var state = {"credits": 0, "xp": 0, "owned": {"v01": 0}, "ship": 0,
 	"skills": [0,0,0], "stage": 0, "best": {}, "sound": true, "support": {}}
 var catalog
 var new_ship = -1
+var talents
 
 func _init(data):
 	catalog = data
@@ -14,6 +15,7 @@ func _init(data):
 			if saved is Dictionary and saved.has("owned") and saved.has("skills"):
 				state.merge(saved, true)
 				break
+	talents = preload("res://src/core/talents.gd").new(catalog.hero,state)
 	# O índice antigo identifica os setores anteriores já vencidos. O recorde
 	# da última fase também pode ser de uma derrota e não comprova a vitória.
 	state.cleared = clampi(int(state.get("cleared",state.stage)),0,catalog.campaign.size())
@@ -42,21 +44,10 @@ func save():
 	if dir.rename("pilot.json.tmp", "pilot.json") != OK:
 		push_error("Falha ao atualizar o perfil.")
 
-func points():
-	return maxi(0, mini(9, 1 + floori(state.xp / catalog.hero.xp_step)) - int(state.skills[0]+state.skills[1]+state.skills[2]))
-
-func learn(branch):
-	if points() and state.skills[branch] < catalog.hero.branches[branch].nodes.size():
-		state.skills[branch] += 1
-		save()
-
 func modifiers():
 	var mods = {"power":0.0,"hp":0,"guard":0.0,"rate":0.0,"crit":0.0,"aux":0.0,
 		"speed":0.0,"cooldown":0.0,"burst":0.0}
-	for b in range(state.skills.size()):
-		for i in range(int(state.skills[b])):
-			var skill = catalog.hero.branches[b].nodes[i]
-			mods[skill[2]] = skill[3]
+	talents.apply_to(mods)
 	var ship = catalog.fleet[int(state.ship)]
 	mods.power += ship.rarity * catalog.critical.rarity_bonus + state.owned[ship.id] * catalog.critical.upgrade_bonus
 	return mods

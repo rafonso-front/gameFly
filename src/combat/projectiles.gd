@@ -86,7 +86,7 @@ func _strike(shot: Shot, start: Vector2, foes) -> bool:
 	var closest = Hit.MISS
 	var target = null
 	for foe in foes:
-		if foe.hp <= 0 or foe.age < 0:
+		if foe.hp <= 0 or foe.pos.y < 0:
 			continue
 		var old = foe.pos if shot.age == 0.0 else foe.previous
 		var t = foe.hull.sweep(start-old,shot.pos-foe.pos,shot.radius)

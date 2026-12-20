@@ -19,13 +19,22 @@ const LIMBS = [
 ]
 const PAINT = ["e34537","b77aff","fbb947","e85693","70cfab","aebee3",
 	"419def","c947cf","ff8238","8ce4df","9282ff","e93c60"]
+const Airframe = preload("res://src/core/airframe.gd")
 var arms: Array = []
+var model: int
+var body: int
+var head_x: float
+var paint: String
 var family: int
 var boss: bool
 
 func _init(kind: int, variant: int):
 	family = kind
 	boss = kind >= PAINT.size()
+	model = (kind+3+variant*3)%10
+	body = (kind+variant)%5
+	head_x = 30+model%4
+	paint = PAINT[kind%PAINT.size()]
 	var design = LIMBS[PAINT.size() if boss else kind]
 	for chain in design:
 		var arm: Array[Vector3] = []
@@ -36,3 +45,11 @@ func _init(kind: int, variant: int):
 				p.x *= 0.94 if variant == 1 else 1.07
 			arm.append(p)
 		arms.append(arm)
+
+func emitters(bank: float, factor: float):
+	if family != PAINT.size():
+		return [Vector2.ZERO]
+	var mouths = []
+	for side in [-1,0,1]:
+		mouths.append(Airframe.mount(-side*head_x,-3,33,bank)*factor)
+	return mouths

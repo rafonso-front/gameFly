@@ -62,7 +62,7 @@ func mesh(model: int, body: int, tint: Color, frame) -> ArrayMesh:
 	# Cabeças laterais do Cérbero e coroas específicas dos demais chefes.
 	if boss:
 		for side in [-1,1]:
-			var x = (30+model%4)*side
+			var x = frame.head_x*side
 			g.shell(x,18,[[29,0.4,1],[10,14,9],[-11,12,8],[-24,2,0.4]],tint,CARAPACE)
 			g.shell(x,24,[[19,0.4,1],[5,10,6],[-9,7,4],[-16,2,1]],VOID,RIB)
 			g.shell(x,29,[[16,0.4,0.5],[4,6,5],[-10,1,1]],LAVA,EYE)

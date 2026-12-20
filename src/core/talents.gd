@@ -19,25 +19,28 @@ func _migrate(previous):
 	for i in range(previous.size()):
 		if i != main and previous[i] > previous[minor]:
 			minor = i
-	state.skills = [{"branch":main,"picks":[-1,-1,-1,-1]},
-		{"branch":minor,"picks":[-1,-1,-1,-1]}]
-	# Mantém a especialização predominante e reaproveita o XP integral.
-	# Procura atributos equivalentes ao caminho antigo em cada linha.
+	state.skills = {"paths":[{"branch":main,"picks":[-1,-1,-1,-1]},
+		{"branch":minor,"picks":[-1,-1,-1,-1]}]}
+	# Mantém os dois ramos predominantes e procura o mesmo atributo em
+	# linhas livres. O XP devolve pontos sem equivalência até o novo limite.
 	var legacy = [["power","rate","crit"],["hp","speed","guard"],["cooldown","aux","burst"]]
 	for side in range(2):
-		var path = state.skills[side]
+		var path = path_at(side)
 		var branch = int(path.branch)
-		var count = mini(int(previous[branch]),3 if side == 0 else SECONDARY_LIMIT)
-		var row = side
-		for i in range(count):
-			var options = hero.branches[branch].rows[row]
-			for column in range(options.size()):
-				if options[column][1] == legacy[branch][i]:
-					path.picks[row] = column
-					row += 1
-					break
-	# O novo formato usa um dicionário para diferenciar os perfis antigos.
-	state.skills = {"paths":state.skills}
+		for i in range(mini(3,int(previous[branch]))):
+			if side == 1 and spent(side) == SECONDARY_LIMIT:
+				break
+			_assign_equivalent(path,side,legacy[branch][i])
+
+func _assign_equivalent(path,side,attribute):
+	var rows = hero.branches[int(path.branch)].rows
+	for row in range(side,rows.size()):
+		if int(path.picks[row]) >= 0:
+			continue
+		for i in range(rows[row].size()):
+			if rows[row][i][1] == attribute:
+				path.picks[row] = i
+				return
 
 func path_at(side):
 	return state.skills.paths[side]
@@ -61,20 +64,11 @@ func set_branch(side,branch):
 	if int(path_at(side).branch) == branch:
 		return
 	if int(path_at(1-side).branch) == branch:
-		# Inverte as especializações e devolve opções exclusivas da principal.
-		state.skills.paths.reverse()
-		var minor = path_at(1).picks
-		minor[0] = -1
-		if spent(1)>SECONDARY_LIMIT:
-			minor[3] = -1
-		# A nova via principal precisa de uma chave antes dos outros talentos.
-		if spent(0)+spent(1) > 0:
-			path_at(0).picks[0] = 0
-		return
+		var other = path_at(1-side)
+		other.branch = path_at(side).branch
+		other.picks.fill(-1)
 	path_at(side).branch = branch
 	path_at(side).picks.fill(-1)
-	if side == 0:
-		path_at(1).picks.fill(-1)
 
 func allowed(side,row) -> bool:
 	if row == 0:

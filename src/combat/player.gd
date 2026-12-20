@@ -3,6 +3,7 @@ extends RefCounted
 const Style = preload("res://src/combat/shot_style.gd")
 const Frame = preload("res://src/core/airframe.gd")
 signal sound(cue)
+signal special(ability_name,point,foes)
 var pos = Vector2(360,1200)
 var aim = pos
 var previous = pos
@@ -26,7 +27,6 @@ var support
 var ability
 var crit
 var pool
-var beam = 0.0
 var boost = {}
 var boost_time = 0.0
 
@@ -68,20 +68,29 @@ func hit(value):
 		if OS.has_feature("ios"):
 			Input.vibrate_handheld(32)
 
+func can_activate(foes):
+	if cooldown <= 0:
+		for foe in foes:
+			if foe.pos.y >= 0 and foe.hp > 0:
+				return true
+	return false
+
 func activate(foes):
-	if cooldown > 0 or foes.is_empty():
+	if not can_activate(foes):
 		return
 	cooldown = ability.cooldown*(1-mods.cooldown)
 	duration = ability.duration
 	sound.emit("burst")
+	special.emit(ship.ability,pos,foes)
 	for enemy in foes:
+		if enemy.pos.y < 0 or enemy.hp <= 0:
+			continue
 		enemy.hp -= ability.hit*(1+mods.burst)
-		pool.blast(enemy.pos,enemy.radius*1.6,Color("92eaff"))
+		pool.blast(enemy.pos,enemy.radius*1.6,primary_color)
 	match ship.ability:
 		"Égide": guard_time = duration
 		"Pulso","Singularidade": pool.purge()
-		"Ruptura": beam = .44
-	pool.blast(pos,320,Color("36dcff"))
+	pool.blast(pos,320,primary_color)
 
 func slow():
 	return ability.slow if ship.ability == "Singularidade" and duration > 0 else 1.0
@@ -98,7 +107,6 @@ func tick(dt):
 	guard_time = maxf(0,guard_time-dt)
 	duration = maxf(0,duration-dt)
 	cooldown = maxf(0,cooldown-dt)
-	beam = maxf(0,beam-dt)
 	boost_time = maxf(0.0,boost_time-dt)
 	primary_clock -= dt
 	support_clock -= dt
@@ -117,7 +125,7 @@ func tick(dt):
 			var speed = Vector2.UP.rotated(lane*weapon.spread)*weapon.velocity
 			var origin = pos + Frame.gun(lane,bank,ship.id)
 			pool.emit_shot(origin,speed,hit_value,true,Color.GOLD if critical else primary_color,false,primary_kind)
-		sound.emit("fire")
+		sound.emit("plasma" if ship.id == "v02" else "fire")
 	if support_clock <= 0:
 		support_clock += support.interval
 		for side in [-1,1]:

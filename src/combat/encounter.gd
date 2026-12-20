@@ -33,20 +33,19 @@ func spawn(kind, anchor, offset, variant=0, entry=2):
 	var stats = data.enemies[kind%12]
 	var hp = sector.boss_hp if boss else sector.armor*stats.hp*[.72,.52,.9][variant]
 	var uid = kind+variant*100
-	var model = (kind+3+variant*3)%10
-	var body = (kind+variant)%5
+	var model = frame.model
+	var body = frame.body
 	var size = 2.38 if boss else 0.65
 	var spawn_point = Vector2([-100,820,anchor.x][entry],-160)
 	var foe = {"pos":spawn_point,"slot":anchor,"age":-offset,
 		"previous":spawn_point,"hull":Hit.new(model,body,size,frame),"scale":size,
 		"kind":kind,"hp":hp,"max_hp":hp,"rounds":0,"uid":uid,"entry":entry,
-		"variant":variant,"laser":0.0,"beam_x":0.0,
+		"variant":variant,"laser":0.0,"beam_x":0.0,"frame":frame,"mouths":[Vector2.ZERO],
 		"pattern":kind if boss else int(stats.pattern),
 		"timer":1.5+offset,"radius":108 if boss else 32,
 		"velocity":260+stage*16 if boss else stats.speed}
 	foes.append(foe)
-	var paint = Alien.PAINT[kind%Alien.PAINT.size()]
-	view.spawn(uid,model,body,paint,frame)
+	view.spawn(uid,model,body,frame.paint,frame)
 	view.pose(uid,foe.pos,size,0,PI)
 
 func next_wave():
@@ -90,6 +89,8 @@ func tick(dt):
 		foe.pos = Director.approach(foe,t,dest)
 		var bank = clampf((foe.pos.x-foe.previous.x)*0.04,-0.35,0.35)
 		view.pose(foe.uid,foe.pos,foe.scale,bank,PI)
+		if boss:
+			foe.mouths = foe.frame.emitters(bank,foe.scale)
 		if foe.laser > 0:
 			var remaining = foe.laser
 			foe.laser = maxf(0,remaining-dt)

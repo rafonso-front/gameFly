@@ -12,6 +12,7 @@ var audio
 const Hit = preload("res://src/combat/hit_geometry.gd")
 var pickups
 var sight = Node2D.new()
+var specials = preload("res://src/effects/specials.gd").new()
 var kills = 0
 
 func setup(data,profile,index,fleet_view,sound):
@@ -19,6 +20,7 @@ func setup(data,profile,index,fleet_view,sound):
 	view = fleet_view
 	player = preload("res://src/combat/player.gd").new(data,profile,shots)
 	player.sound.connect(audio.play)
+	player.special.connect(specials.ignite)
 	encounter = preload("res://src/combat/encounter.gd").new(data,index,view,player,shots)
 	encounter.defeated.connect(explode)
 	pickups = preload("res://src/combat/pickups.gd").new(data.powerups)
@@ -26,6 +28,7 @@ func setup(data,profile,index,fleet_view,sound):
 	view.spawn(-1,ship.model,ship.body,ship.paint)
 	for id in [-2,-3]:
 		view.spawn(id,5,0,ship.paint)
+	add_child(specials)
 	add_child(pickups)
 	add_child(shots)
 	sight.draw.connect(_draw_sight)
@@ -65,6 +68,7 @@ func _physics_process(dt):
 	elapsed += dt
 	player.aim += Input.get_vector("ui_left","ui_right","ui_up","ui_down")*920*dt
 	player.tick(dt)
+	specials.tick(dt)
 	view.pose(-1,player.pos,1,player.bank)
 	for side in [-1,1]:
 		view.pose(-2 if side < 0 else -3,player.support_position(side),.31,player.bank)
@@ -100,10 +104,6 @@ func _draw():
 	if player.guard_time > 0:
 		draw_circle(pos,64,Color(.1,.55,1,.16))
 		draw_arc(pos,65,0,TAU,64,Color.AQUAMARINE,3)
-	if player.beam > 0:
-		for foe in encounter.foes:
-			draw_line(pos,foe.pos,Color(.35,.76,1,.4),38)
-			draw_line(pos,foe.pos,Color.WHITE,9)
 
 # A contração no emissor antecipa a saraivada, sem ocupar a rota de fuga.
 func _charge(foe):
@@ -111,10 +111,12 @@ func _charge(foe):
 	var radius = (23.0-heat*15.0)*foe.scale
 	var color = Color(1.0,.62,.22,.35+.65*heat)
 	var start = foe.age*5
-	for i in range(3):
-		draw_arc(foe.pos,radius,start,start+1.6,10,color,2,true)
-		start += TAU/3.0
-	draw_circle(foe.pos,(2.0+4.0*heat)*foe.scale,color,true,-1,true)
+	for offset in foe.mouths:
+		var point = foe.pos+offset
+		for i in range(3):
+			draw_arc(point,radius,start,start+1.6,10,color,2,true)
+			start += TAU/3.0
+		draw_circle(point,(2.0+4.0*heat)*foe.scale,color,true,-1,true)
 
 func _draw_sight():
 	var pos = player.pos

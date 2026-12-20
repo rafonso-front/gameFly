@@ -44,6 +44,15 @@ func _init(model: int, body: int, scale_factor: float, frame):
 		_disc(jet,-36,5,scale_factor)
 		_disc(side*8,36,4,scale_factor)
 		_disc(side*8,44+model,3,scale_factor)
+		if frame.boss:
+			_disc(side*frame.head_x,7,13,scale_factor)
+			_disc(side*frame.head_x,-10,11,scale_factor)
+			_disc(side*frame.head_x,21,6,scale_factor)
+		elif body in [1,2]:
+			_disc(side*15,21,5,scale_factor)
+		elif body >= 3:
+			_disc(side*24,-32,5,scale_factor)
+			_disc(side*24,-42,3,scale_factor)
 		for arm in frame.arms:
 			for i in range(2):
 				var a: Vector3 = arm[i]

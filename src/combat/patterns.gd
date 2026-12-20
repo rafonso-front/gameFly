@@ -74,4 +74,6 @@ static func volley(pool, foe, target, damage):
 		step *= .81
 	for j in range(count):
 		var direction = Vector2.DOWN.rotated(angle+(j-(count-1)*.5)*step)
-		pool.emit_shot(foe.pos,direction*speed,damage,false,Color("ff4259"))
+		var lane = floori(j*foe.mouths.size()/float(count))
+		var source = foe.pos+foe.mouths[lane]
+		pool.emit_shot(source,direction*speed,damage,false,Color("ff4259"))

@@ -4,71 +4,32 @@
   "branches": [
     {
       "name": "Assalto",
-      "nodes": [
-        [
-          "Mira",
-          "+10% de dano",
-          "power",
-          0.1
-        ],
-        [
-          "Aceleração",
-          "+12% de cadência",
-          "rate",
-          0.12
-        ],
-        [
-          "Precisão",
-          "+50% no crítico",
-          "crit",
-          0.5
-        ]
+      "color": "ff9562",
+      "rows": [
+        [["Mira","power",0.1],["Impulso","rate",0.12],["Precisão","crit",0.5]],
+        [["Salva","rate",0.05],["Marcador","crit",0.18],["Escolta","aux",0.13]],
+        [["Perseguição","speed",0.06],["Carga","power",0.05],["Estopim","burst",0.14]],
+        [["Execução","crit",0.22],["Rajada","rate",0.055],["Perfuração","power",0.05]]
       ]
     },
     {
       "name": "Defesa",
-      "nodes": [
-        [
-          "Blindagem",
-          "+30 de casco",
-          "hp",
-          30
-        ],
-        [
-          "Reflexo",
-          "+15% de velocidade",
-          "speed",
-          0.15
-        ],
-        [
-          "Bastião",
-          "−20% de dano recebido",
-          "guard",
-          0.2
-        ]
+      "color": "54e9ba",
+      "rows": [
+        [["Blindagem","hp",30],["Reflexo","speed",0.15],["Bastião","guard",0.15]],
+        [["Esquiva","speed",0.06],["Cerâmica","guard",0.05],["Placas","hp",12]],
+        [["Reforço","hp",14],["Retaliação","power",0.04],["Reserva","cooldown",0.05]],
+        [["Fortaleza","guard",0.06],["Arranque","speed",0.07],["Cidadela","hp",16]]
       ]
     },
     {
       "name": "Tecnologia",
-      "nodes": [
-        [
-          "Circuito",
-          "−15% de recarga",
-          "cooldown",
-          0.15
-        ],
-        [
-          "Enxame",
-          "+45% no apoio",
-          "aux",
-          0.45
-        ],
-        [
-          "Reator",
-          "+50% na habilidade",
-          "burst",
-          0.5
-        ]
+      "color": "c494ff",
+      "rows": [
+        [["Circuito","cooldown",0.15],["Enxame","aux",0.45],["Reator","burst",0.5]],
+        [["Condução","cooldown",0.05],["Satélite","aux",0.14],["Fluxo","rate",0.045]],
+        [["Eclipse","burst",0.16],["Propulsão","speed",0.06],["Faísca","crit",0.16]],
+        [["Órbita","aux",0.17],["Ressonância","burst",0.18],["Ciclo","cooldown",0.06]]
       ]
     }
   ]

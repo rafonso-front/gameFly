@@ -48,6 +48,8 @@ As dependências são baixadas apenas quando o workflow é iniciado. O runner ma
 
 A cópia do jogo e o preset de exportação são montados em RUNNER_TEMP. O Team ID fictício do preset serve apenas para gerar o projeto sem secrets. A assinatura real usa DEVELOPMENT_TEAM, CODE_SIGN_STYLE=Automatic e -allowProvisioningUpdates. A chave fica em arquivo temporário com umask 077. A exportação usa app-store-connect e upload, com ajuste automático de versão desativado. Nenhum arquivo de assinatura ou archive é publicado como artefato. A limpeza roda na saída e em um passo always() do runner hospedado.
 
+O preset usa Apple Development durante o archive automático em Release. Na exportação, o Xcode seleciona a assinatura de distribuição para o App Store Connect. O comando compilar não exercita o caminho de assinatura.
+
 ## 4. Depois do upload
 
 1. Abra [TestFlight](https://appstoreconnect.apple.com/apps/6849933908/testflight/ios) e acompanhe o processamento. Upload concluído não confirma o processamento ou a liberação aos testadores.
@@ -57,9 +59,11 @@ A cópia do jogo e o preset de exportação são montados em RUNNER_TEMP. O Team
 
 ## 5. Diagnóstico
 
+- **Preset iOS recusado sem motivo após first_scan_filesystem** — o [exportador Apple do Godot 4.6.3](https://github.com/godotengine/godot/blob/4.6.3-stable/editor/export/editor_export_platform_apple_embedded.cpp) exige a importação ETC2/ASTC. Mantenha `textures/vram_compression/import_etc2_astc=true` na seção `[rendering]` de `project.godot` antes da importação. Execute **Run workflow → compilar** na revisão corrigida.
 - **Workflow ausente** — confira se o arquivo está na branch padrão e se Actions está habilitado.
 - **Falha antes do Xcode** — confira o digest oficial, disponibilidade da API do GitHub, versão do editor, caminho do template e mensagens de importação.
-- **Compilação sem assinatura funciona e archive falha** — confira a equipe, a chave, os direitos de certificado, o perfil e as capacidades. Um runner novo pode precisar de provisionamento adicional pela Apple. Não há fallback para P12 ou conta pessoal no workflow.
+- **Archive ou exportação falhou** — procure as primeiras linhas com `[Xcode]` antes do código de saída. O filtro seleciona até 24 mensagens distintas, remove identificadores e descarta linhas que possam conter credenciais. A saída bruta não é publicada. O código de saída sozinho não identifica a causa.
+- **Conflito de assinatura** — confira a identidade de Release no preset gerado e o modo automático. Só revise acessos da equipe ou perfis se a mensagem indicar um problema de provisionamento. Não há fallback para P12 ou conta pessoal no workflow.
 - **Upload recusado** — confira a versão, o Bundle ID, os contratos, as notificações Apple e o ícone. Os logs brutos da assinatura são privados e descartados.
 - **Build em processamento** — aguarde o resultado em TestFlight antes de reenviar. Verifique eventual pendência de conformidade.
 

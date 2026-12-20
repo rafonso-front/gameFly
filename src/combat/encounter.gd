@@ -44,7 +44,7 @@ func spawn(kind, anchor, offset, variant=0, entry=2):
 		"velocity":260+stage*16 if boss else stats.speed}
 	foes.append(foe)
 	var paint = ["e34537","c474ff","fbb947","e85693","70cfab","aebee3"][kind%6]
-	view.spawn(uid,model,body,paint,true)
+	view.spawn(uid,model,body,paint,true,boss)
 	view.pose(uid,foe.pos,size,0,PI)
 
 func next_wave():

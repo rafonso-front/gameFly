@@ -1,0 +1,13 @@
+{
+  "first_at": 2.0,
+  "kills_per_drop": 5,
+  "life": 9.0,
+  "fall_speed": 300,
+  "magnet": 172,
+  "items": [
+    {"name":"Sobrecarga","stat":"rapid","duration":8,"value":1.65,"color":"ffbf55"},
+    {"name":"Escudo","stat":"shield","duration":6,"color":"49dfff"},
+    {"name":"Reparo","stat":"heal","value":35,"color":"53efaf"},
+    {"name":"Amplificador","stat":"damage","duration":9,"value":1.45,"color":"ed99ff"}
+  ]
+}

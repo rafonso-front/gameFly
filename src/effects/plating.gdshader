@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_back, specular_schlick_ggx;
 
 uniform sampler2D plating : source_color, filter_linear_mipmap, repeat_enable;
+uniform bool organic = false;
 varying vec3 pigment;
 varying flat float finish;
 
@@ -26,6 +27,13 @@ void fragment() {
 		METALLIC = mix(0.66, 0.22, plate);
 		ROUGHNESS = 0.49 - 0.25 * plate;
 		EMISSION = cold * (0.23 * rim + 0.045 * strip) * plate;
+		if (organic) {
+			float seam = smoothstep(0.06, 0.38, texel.r - texel.b);
+			float pulse = 0.86 + 0.14 * sin(5.5 * TIME - 15.0 * UV.y);
+			ALBEDO = pigment * (0.14 + 1.65 * texel.b) + texel * 0.17;
+			EMISSION = pigment * (0.06 + 0.35 * rim) + vec3(1.0,0.07,0.02) * seam * pulse;
+			ROUGHNESS = 0.24;
+		}
 	} else if (finish < 1.5) {
 		ALBEDO = pigment;
 		METALLIC = 0.68;

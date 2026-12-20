@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Frame = preload("res://src/core/airframe.gd")
+const Signature = preload("res://src/effects/signature_wings.gd")
 const Geometry = preload("res://src/effects/armor_geometry.gd")
 const PAINT = Geometry.Finish.PAINT
 const METAL = Geometry.Finish.METAL
@@ -11,20 +12,29 @@ const STEEL = Color("627994")
 const SILVER = Color("dae7f0")
 const AMBER = Color("ff7732")
 var cache = {}
+var invaders = preload("res://src/effects/invaders.gd").new()
 var material = ShaderMaterial.new()
 
 func _init():
 	material.shader = preload("res://src/effects/plating.gdshader")
 	material.set_shader_parameter("plating",preload("res://assets/hull_plating.png"))
 
-func mesh(model: int, body: int, paint: Color, hostile=false) -> ArrayMesh:
-	var key = [model, body, paint, hostile]
+func mesh(model: int, body: int, paint: Color, hostile=false, boss=false) -> ArrayMesh:
+	var key = [model, body, paint, hostile, boss]
 	if cache.has(key):
 		return cache[key]
+	if hostile:
+		cache[key] = invaders.mesh(model,body,paint,boss)
+		return cache[key]
 	var geo = Geometry.new(model,body)
-	var glow = Color("ff472a") if hostile else Color("11daff")
+	var glow = Color("96ff46") if model == 0 and body == 1 else Color("11daff")
 	for side in [-1,1]:
-		_wing(geo,model,body,side,paint,glow)
+		if model == 0 and body == 0:
+			Signature.swallow(geo,side,paint,glow)
+		elif model == 0 and body == 1:
+			Signature.lynx(geo,side,paint,glow)
+		else:
+			_wing(geo,model,body,side,paint,glow)
 		_engine(geo,body,side,paint,glow)
 		_cannon(geo,side,glow)
 	_fuselage(geo,model,body,paint,glow)

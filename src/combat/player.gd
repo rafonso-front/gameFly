@@ -27,6 +27,22 @@ var ability
 var crit
 var pool
 var beam = 0.0
+var boost = {}
+var boost_time = 0.0
+
+func collect(item):
+	sound.emit("select")
+	match item.stat:
+		"heal":
+			if hp == max_hp:
+				guard_time = maxf(guard_time,2.0)
+			else:
+				hp = minf(max_hp,hp+item.value)
+		"shield":
+			guard_time = maxf(guard_time,item.duration)
+		_:
+			boost = item
+			boost_time = item.duration
 
 func _init(data,profile,shots):
 	ship = data.fleet[int(profile.state.ship)].duplicate()
@@ -83,14 +99,19 @@ func tick(dt):
 	duration = maxf(0,duration-dt)
 	cooldown = maxf(0,cooldown-dt)
 	beam = maxf(0,beam-dt)
+	boost_time = maxf(0.0,boost_time-dt)
 	primary_clock -= dt
 	support_clock -= dt
 	if primary_clock <= 0:
 		var factor = ability.rate if ship.ability == "Frenesi" and duration > 0 else 1.0
+		if boost_time > 0 and boost.stat == "rapid":
+			factor *= boost.value
 		primary_clock += weapon.interval / ((1+mods.rate)*factor)
 		rounds += 1
 		var critical = rounds % int(crit.every) == 0
 		var hit_value = weapon.hit*(1+mods.power)*(crit.multiplier+mods.crit if critical else 1.0)
+		if boost_time > 0 and boost.stat == "damage":
+			hit_value *= boost.value
 		for j in range(int(weapon.count)):
 			var lane = j-(weapon.count-1)*.5
 			var speed = Vector2.UP.rotated(lane*weapon.spread)*weapon.velocity

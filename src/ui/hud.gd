@@ -32,4 +32,16 @@ func update():
 	title.text = wave.sector.boss if wave.wave > wave.plan.size() else "ONDA  %d / %d" % [maxi(1,wave.wave),wave.plan.size()]
 	ability.disabled = pilot.cooldown > 0 or wave.foes.is_empty()
 	ability.text = "%d s" % ceili(pilot.cooldown) if pilot.cooldown > 0 else pilot.ship.ability.to_upper()
-	guide.visible = fight.elapsed < 6
+	var drops = fight.pickups
+	guide.visible = true
+	guide.add_theme_color_override("font_color",ui.ICE)
+	if drops.notice > 0:
+		guide.text = drops.feedback
+		guide.add_theme_color_override("font_color",drops.tint)
+	elif pilot.boost_time > 0:
+		guide.text = "%s  ·  %d s" % [pilot.boost.name,ceili(pilot.boost_time)]
+	elif pilot.guard_time > 0.68:
+		guide.text = "Escudo  ·  %d s" % ceili(pilot.guard_time)
+	else:
+		guide.text = "Arraste para pilotar"
+		guide.visible = fight.elapsed < 6

@@ -1,0 +1,29 @@
+{
+  "Ruptura": {
+    "hit": 370,
+    "duration": 0,
+    "cooldown": 15
+  },
+  "Égide": {
+    "hit": 60,
+    "duration": 6,
+    "cooldown": 14
+  },
+  "Pulso": {
+    "hit": 215,
+    "duration": 0,
+    "cooldown": 12
+  },
+  "Frenesi": {
+    "hit": 85,
+    "duration": 6,
+    "cooldown": 16,
+    "rate": 2.4
+  },
+  "Singularidade": {
+    "hit": 255,
+    "duration": 4,
+    "cooldown": 18,
+    "slow": 0.3
+  }
+}

@@ -1,0 +1,20 @@
+extends RefCounted
+
+var fleet = read("ships/fleet")
+var rarities = read("rarities")
+var campaign = read("campaign")
+var hero = read("hero")
+var enemies = read("enemies")
+var weapons = read("damage/weapons")
+var secondary = read("damage/secondary")
+var abilities = read("damage/abilities")
+var damage = read("damage/enemies")
+var bosses = read("damage/bosses")
+var critical = read("damage/critical")
+
+func read(key: String):
+	var path = "res://config/" + key + ".json"
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if data == null:
+		push_error("Configuração ausente ou inválida em " + path)
+	return data

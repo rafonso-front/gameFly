@@ -1,0 +1,42 @@
+{
+  "Fóton": {
+    "hit": 12,
+    "count": 2,
+    "spread": 0.02,
+    "interval": 0.16,
+    "velocity": 1460,
+    "color": "4df6ff"
+  },
+  "Plasma": {
+    "hit": 20,
+    "count": 3,
+    "spread": 0.11,
+    "interval": 0.33,
+    "velocity": 1190,
+    "color": "8aff79"
+  },
+  "Torpedo": {
+    "hit": 52,
+    "count": 2,
+    "spread": 0.045,
+    "interval": 0.61,
+    "velocity": 910,
+    "color": "ffae45"
+  },
+  "Íon": {
+    "hit": 15,
+    "count": 2,
+    "spread": 0.02,
+    "interval": 0.18,
+    "velocity": 1590,
+    "color": "d18fff"
+  },
+  "Prisma": {
+    "hit": 9,
+    "count": 5,
+    "spread": 0.14,
+    "interval": 0.27,
+    "velocity": 1240,
+    "color": "ff6ebc"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "bundle": "com.rafonso.vantaris",
+  "target": "Vantaris",
+  "godot": "4.6.3",
+  "xcode": "26.6",
+  "sdk": "iphoneos26.5",
+  "minimum": "15.0"
+}

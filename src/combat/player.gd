@@ -1,0 +1,91 @@
+extends RefCounted
+
+signal sound(cue)
+var pos = Vector2(360,1200)
+var aim = pos
+var bank = 0.0
+var hp:float
+var max_hp:float
+var guard_time = 0.0
+var cooldown = 0.0
+var duration = 0.0
+var primary_clock = 0.0
+var support_clock = 0.0
+var rounds = 0
+var ship
+var mods
+var weapon
+var support
+var ability
+var crit
+var pool
+var beam = 0.0
+
+func _init(data,profile,shots):
+	ship = data.fleet[int(profile.state.ship)].duplicate()
+	ship.secondary = profile.support_for(ship)
+	mods = profile.modifiers()
+	weapon = data.weapons[ship.weapon]
+	support = data.secondary[ship.secondary]
+	ability = data.abilities[ship.ability]
+	crit = data.critical
+	pool = shots
+	max_hp = ship.hp+mods.hp
+	hp = max_hp
+
+func hit(value):
+	if guard_time <= 0:
+		hp = maxf(0,hp-value*(1.0-mods.guard))
+		guard_time = .68
+		pool.blast(pos,70,Color("ff693f"))
+		sound.emit("hit")
+		if OS.has_feature("ios"):
+			Input.vibrate_handheld(32)
+
+func activate(foes):
+	if cooldown > 0 or foes.is_empty():
+		return
+	cooldown = ability.cooldown*(1-mods.cooldown)
+	duration = ability.duration
+	sound.emit("burst")
+	for enemy in foes:
+		enemy.hp -= ability.hit*(1+mods.burst)
+		pool.blast(enemy.pos,enemy.radius*1.6,Color("92eaff"))
+	match ship.ability:
+		"Égide": guard_time = duration
+		"Pulso","Singularidade": pool.purge()
+		"Ruptura": beam = .44
+	pool.blast(pos,320,Color("36dcff"))
+
+func slow():
+	return ability.slow if ship.ability == "Singularidade" and duration > 0 else 1.0
+
+func tick(dt):
+	var before = pos
+	aim = aim.clamp(Vector2(50,285),Vector2(670,1320))
+	pos = pos.move_toward(aim,ship.speed*dt*(1.0+mods.speed))
+	bank = lerpf(bank,(pos.x-before.x)*.028,.24)
+	guard_time = maxf(0,guard_time-dt)
+	duration = maxf(0,duration-dt)
+	cooldown = maxf(0,cooldown-dt)
+	beam = maxf(0,beam-dt)
+	primary_clock -= dt
+	support_clock -= dt
+	if primary_clock <= 0:
+		var factor = ability.rate if ship.ability == "Frenesi" and duration > 0 else 1.0
+		primary_clock += weapon.interval / ((1+mods.rate)*factor)
+		rounds += 1
+		var critical = rounds % int(crit.every) == 0
+		var hit_value = weapon.hit*(1+mods.power)*(crit.multiplier+mods.crit if critical else 1.0)
+		for j in range(int(weapon.count)):
+			var lane = j-(weapon.count-1)*.5
+			var speed = Vector2.UP.rotated(lane*weapon.spread)*weapon.velocity
+			pool.emit_shot(pos+Vector2(lane*19,-34),speed,hit_value,true,Color.GOLD if critical else Color(weapon.color))
+		sound.emit("fire")
+	if support_clock <= 0:
+		support_clock += support.interval
+		for side in [-1,1]:
+			var arc = ship.secondary == "Arco"
+			for j in range(3 if arc else 1):
+				var speed = Vector2.UP.rotated(side*(.15*j if arc else .025))*900
+				pool.emit_shot(pos+Vector2(side*62,10),speed,support.hit*(1+mods.aux),true,Color("6d9cff"),ship.secondary == "Míssil")

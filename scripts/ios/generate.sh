@@ -32,10 +32,20 @@ application/min_ios_version="$(conf minimum)"
 application/targeted_device_family=0
 architectures/arm64=true
 EOF
-"$tool" --headless --path "$project" --import 2>&1 | tee "$work/import.log"
-"$tool" --headless --path "$project" --export-release iOS "$out/$target.ipa" 2>&1 | tee "$work/export.log"
-if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$work/import.log" "$work/export.log"; then
-  fail "O Godot relatou erros de importação ou exportação."
+# No macOS, o Godot 4.6 rejeita o preset iOS sem explicar a falta de ETC2/ASTC.
+grep -Eq '^[[:space:]]*textures/vram_compression/import_etc2_astc[[:space:]]*=[[:space:]]*true[[:space:]]*$' "$project/project.godot" ||
+  fail "Habilite textures/vram_compression/import_etc2_astc=true em [rendering] no project.godot antes de importar."
+if ! "$tool" --headless --path "$project" --import 2>&1 | tee "$work/import.log"; then
+  fail "O Godot falhou ao importar os recursos. Confira o primeiro erro acima."
+fi
+if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$work/import.log"; then
+  fail "O Godot relatou erros durante a importação. Exportação interrompida."
+fi
+if ! "$tool" --headless --path "$project" --export-release iOS "$out/$target.ipa" 2>&1 | tee "$work/export.log"; then
+  fail "O Godot falhou ao exportar o projeto Xcode. Confira as mensagens do preset iOS acima."
+fi
+if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$work/export.log"; then
+  fail "O Godot relatou erros durante a exportação para iOS."
 fi
 [[ -d "$out/$target.xcodeproj" ]] || fail "Projeto Xcode não gerado."
 plist=$(find "$out/$target" -maxdepth 1 -type f -name '*Info.plist' -print)

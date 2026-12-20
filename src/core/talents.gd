@@ -91,6 +91,8 @@ func choose(side,row,column):
 		picks[row] = column
 
 func apply_to(mods):
+	if int(path_at(0).picks[0]) < 0:
+		return
 	for side in range(2):
 		var path = path_at(side)
 		var rows = hero.branches[int(path.branch)].rows

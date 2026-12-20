@@ -59,8 +59,8 @@ func mesh(model: int, body: int, tint: Color, frame) -> ArrayMesh:
 	g.shell(0,22,[[15,1,0],[3,10,6],[-9,7,6],[-19,0.5,1]],LAVA,EYE)
 	g.shell(0,28,[[12,0.3,1],[1,4,4],[-14,0.2,1]],LAVA,FIRE)
 	g.strip(0,0,33,1.8,10,Color("ffda78"),FIRE)
-	# Cabeças laterais do Cérbero e coroas específicas dos demais chefes.
-	if boss:
+	# As duas cabeças adicionais marcam as origens das rajadas do Cérbero.
+	if frame.cerberus:
 		for side in [-1,1]:
 			var x = frame.head_x*side
 			g.shell(x,18,[[29,0.4,1],[10,14,9],[-11,12,8],[-24,2,0.4]],tint,CARAPACE)

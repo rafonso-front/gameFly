@@ -3,6 +3,7 @@ render_mode cull_back, specular_schlick_ggx;
 
 uniform sampler2D plating : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool organic = false;
+instance uniform float impact = 0.0;
 varying vec3 pigment;
 varying flat float finish;
 
@@ -51,4 +52,5 @@ void fragment() {
 		ROUGHNESS = 0.46;
 		EMISSION = pigment * (1.45 + 0.12 * sin(TIME * 5.0)) + vec3(0.09);
 	}
+	EMISSION += impact * vec3(0.58, 0.74, 0.92);
 }

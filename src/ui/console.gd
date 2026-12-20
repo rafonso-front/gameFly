@@ -12,6 +12,7 @@ var audio
 
 func _ready():
 	size = Vector2(720,1560)
+	z_index = 4
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func clear():

@@ -2,6 +2,10 @@ extends RefCounted
 
 const Card = preload("res://src/ui/ship_card.gd")
 const PAGE_SIZE = 6
+const Instances = preload("res://src/effects/instances.gd")
+const EngineGlow = preload("res://src/effects/engine_glow.gd")
+const Light = preload("res://src/effects/light.gdshader")
+var lights
 var page = 0
 var category = 0
 var selection = []
@@ -59,7 +63,7 @@ func show_grid(number):
 	ui.button("›",show_grid.bind(page+1),567,1206,127,84,false,page+1<total,42)
 	ui.label("Em uso   ·   "+data.fleet[int(s.ship)].name,26,1302,668,46,22,ui.ICE)
 	ui.nav("hangar")
-	animate(0.0)
+	_start_preview()
 
 func _card(i,x,y):
 	var ship = data.fleet[i]
@@ -135,6 +139,11 @@ func show_ship(i):
 	else:
 		var title = "EQUIPAR" if owned else "ADQUIRIR     /     %d CR" % int(ship.price)
 		ui.button(title,equip,34,1134,652,84,true,owned or s.credits >= ship.price)
+	_start_preview()
+
+func _start_preview():
+	lights = Instances.new(Light,PAGE_SIZE*4)
+	ui.underlay.add_child(lights)
 	animate(0.0)
 
 func cycle_support():
@@ -153,6 +162,11 @@ func animate(t):
 	for i in cards:
 		var phase = t*1.35+i*1.72
 		var point = cards[i]+Vector2(0,4.0*sin(phase))
-		view.pose(i,point,1.39,.33*sin(phase*.82),.12*sin(phase*.57))
+		_pose(i,data.fleet[i],point,1.39,.33*sin(phase*.82),.12*sin(phase*.57),t)
 	if view.models.has(-1):
-		view.pose(-1,Vector2(360,640+9*sin(t*1.6)),3.66,.35*sin(t),.13*sin(t*.71))
+		_pose(-1,data.fleet[index],Vector2(360,635+9*sin(t*1.6)),3.66,.35*sin(t),.13*sin(t*.71),t)
+	lights.flush()
+
+func _pose(id,ship,point,factor,bank,turn,t):
+	view.pose(id,point,factor,bank,turn)
+	EngineGlow.draw(lights,ship,point,factor,bank,turn,t,.34)

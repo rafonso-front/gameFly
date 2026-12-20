@@ -28,6 +28,8 @@ func tick(dt,player,pool):
 	for i in range(drops.size()-1,-1,-1):
 		var pickup = drops[i]
 		pickup.remaining -= dt
+		if config.life-pickup.remaining < config.reveal:
+			continue
 		if pickup.pos.distance_squared_to(player.pos) <= config.magnet*config.magnet:
 			pickup.pos = pickup.pos.move_toward(player.pos,dt*710)
 		else:
@@ -47,7 +49,8 @@ func _draw():
 	for pickup in drops:
 		var c = Color(pickup.item.color)
 		var p = pickup.pos
-		var r = 34.0+sin(time*6)*3
+		var intro = maxf(0.0,1.0-(config.life-pickup.remaining)/config.reveal)
+		var r = 34.0+sin(time*6)*3+intro*32
 		draw_circle(p,r+10,Color(c,0.14))
 		draw_circle(p,30,Color("061525"))
 		draw_arc(p,30,0,TAU,40,c,3,true)

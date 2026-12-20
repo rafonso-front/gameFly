@@ -28,6 +28,9 @@ func setup(data,profile,index,fleet_view,sound):
 	view.spawn(-1,ship.model,ship.body,ship.paint)
 	for id in [-2,-3]:
 		view.spawn(id,5,0,ship.paint)
+	# Efeitos e disparos aliados, itens, projéteis hostis, núcleo e interface.
+	pickups.z_index = 1
+	sight.z_index = 3
 	add_child(specials)
 	add_child(pickups)
 	add_child(shots)

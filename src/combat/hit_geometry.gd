@@ -44,7 +44,7 @@ func _init(model: int, body: int, scale_factor: float, frame):
 		_disc(jet,-36,5,scale_factor)
 		_disc(side*8,36,4,scale_factor)
 		_disc(side*8,44+model,3,scale_factor)
-		if frame.boss:
+		if frame.cerberus:
 			_disc(side*frame.head_x,7,13,scale_factor)
 			_disc(side*frame.head_x,-10,11,scale_factor)
 			_disc(side*frame.head_x,21,6,scale_factor)

@@ -16,8 +16,9 @@ static func mount(x: float, y: float, z: float, bank: float) -> Vector2:
 	var tilted = Vector3(x,y,z).rotated(Vector3.RIGHT,PITCH).rotated(Vector3.UP,bank)
 	return Vector2(tilted.x,-tilted.y)
 
-static func exhaust(body: int, side: int, bank: float) -> Vector2:
-	return mount(side * engine_x(body), NOZZLE_Y, 9.0, bank)
+static func exhaust(body: int, side: int, bank: float, turn: float) -> Vector2:
+	var point = Vector2(side * engine_x(body),NOZZLE_Y).rotated(turn)
+	return mount(point.x,point.y,9.0,bank)
 
 static func gun(lane: float, bank: float, ship_id: String) -> Vector2:
 	if ship_id == "v02":

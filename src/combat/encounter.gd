@@ -39,7 +39,7 @@ func spawn(kind, anchor, offset, variant=0, entry=2):
 	var spawn_point = Vector2([-100,820,anchor.x][entry],-160)
 	var foe = {"pos":spawn_point,"slot":anchor,"age":-offset,
 		"previous":spawn_point,"hull":Hit.new(model,body,size,frame),"scale":size,
-		"kind":kind,"hp":hp,"max_hp":hp,"rounds":0,"uid":uid,"entry":entry,
+		"kind":kind,"hp":hp,"max_hp":hp,"last_hp":hp,"flash":0.0,"rounds":0,"uid":uid,"entry":entry,
 		"variant":variant,"laser":0.0,"beam_x":0.0,"frame":frame,"mouths":[Vector2.ZERO],
 		"pattern":kind if boss else int(stats.pattern),
 		"timer":1.5+offset,"radius":108 if boss else 32,
@@ -77,6 +77,12 @@ func tick(dt):
 			if foes.is_empty():
 				pool.purge()
 			continue
+		if foe.hp < foe.last_hp:
+			foe.last_hp = foe.hp
+			foe.flash = 1.0
+		if foe.flash > 0.0:
+			foe.flash = maxf(0.0,foe.flash-dt*10.0)
+			view.flash(foe.uid,foe.flash*foe.flash)
 		foe.age += dt
 		if foe.age < 0:
 			continue

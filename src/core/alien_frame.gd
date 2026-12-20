@@ -27,10 +27,12 @@ var head_x: float
 var paint: String
 var family: int
 var boss: bool
+var cerberus: bool
 
 func _init(kind: int, variant: int):
 	family = kind
 	boss = kind >= PAINT.size()
+	cerberus = kind == PAINT.size()
 	model = (kind+3+variant*3)%10
 	body = (kind+variant)%5
 	head_x = 30+model%4
@@ -47,7 +49,7 @@ func _init(kind: int, variant: int):
 		arms.append(arm)
 
 func emitters(bank: float, factor: float):
-	if family != PAINT.size():
+	if not cerberus:
 		return [Vector2.ZERO]
 	var mouths = []
 	for side in [-1,0,1]:

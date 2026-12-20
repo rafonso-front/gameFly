@@ -3,7 +3,7 @@ extends Node2D
 const Instances = preload("res://src/effects/instances.gd")
 const Bolt = preload("res://src/effects/bolt.gdshader")
 const Light = preload("res://src/effects/light.gdshader")
-const Frame = preload("res://src/core/airframe.gd")
+const EngineGlow = preload("res://src/effects/engine_glow.gd")
 const Style = preload("res://src/combat/shot_style.gd")
 const CAPACITY = 384
 
@@ -31,6 +31,7 @@ func _init(limit: int):
 		motes.append(Spark.new())
 	add_child(lights)
 	add_child(allies)
+	threats.z_index = 2
 	add_child(threats)
 
 func spark(p: Vector2, v: Vector2, tint: Color, size: Vector2, life: float, ring=false):
@@ -64,15 +65,7 @@ func blast(p: Vector2, radius: float, tint: Color):
 		spark(p,dir*speed,tint.lightened(variation*0.35),Vector2(5,13+burst*0.23),0.12+variation*0.24)
 
 func draw_frame(dt: float, slots: Array, count: int, pilot):
-	var plasma = pilot.ship.id == "v02"
-	var exhaust = Color("38e069") if plasma else Color("1baeff")
-	var afterburner = Color("c9ff5b") if plasma else Color("51fbff")
-	for side in [-1,1]:
-		var start = pilot.pos + Frame.exhaust(int(pilot.ship.body),side,pilot.bank)
-		var phase = pilot.flight_time*39.0+side
-		var length = 57.0+6.0*sin(phase)+13.0*absf(pilot.bank)
-		lights.put(start+Vector2.DOWN*length*0.5,Vector2.UP,28,length,exhaust,Color(2,1.0,phase,0))
-		lights.put(start,Vector2.UP,40,25,afterburner,Color(0,0.85,0,0))
+	EngineGlow.draw(lights,pilot.ship,pilot.pos,1.0,pilot.bank,0.0,pilot.flight_time,1.0)
 	for i in range(count):
 		var shot = slots[i]
 		var shape: Vector3 = Style.SHAPES[shot.kind]

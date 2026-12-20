@@ -8,8 +8,21 @@ const { godot } = JSON.parse(await readFile(new URL('./config.json', import.meta
 const tag = godot + '-stable'
 const dir = join(process.env.RUNNER_TEMP, 'vantaris-download')
 await mkdir(dir, {recursive:true})
-const release = await fetch('https://api.github.com/repos/godotengine/godot-builds/releases/tags/'+tag)
-if (!release.ok) throw Error('Falha ao consultar a versão do Godot. HTTP '+release.status)
+const headers = {
+  Accept: 'application/vnd.github+json',
+  'X-GitHub-Api-Version': '2022-11-28',
+  'User-Agent': 'Vantaris-iOS-CI'
+}
+if (process.env.GITHUB_TOKEN) headers.Authorization = 'Bearer '+process.env.GITHUB_TOKEN
+const release = await fetch('https://api.github.com/repos/godotengine/godot-builds/releases/tags/'+tag, {headers})
+if (!release.ok) {
+  const remaining = release.headers.get('x-ratelimit-remaining')
+  const reset = release.headers.get('x-ratelimit-reset')
+  const retry = release.headers.get('retry-after')
+  throw Error('Falha ao consultar a versão do Godot. HTTP '+release.status+
+    ' | rate-limit remaining='+remaining+' reset='+reset+' retry-after='+retry+
+    ' | '+(await release.text()).slice(0,500))
+}
 const {assets} = await release.json()
 async function valid(file, expected) {
   const hash = createHash('sha256')

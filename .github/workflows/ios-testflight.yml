@@ -53,6 +53,8 @@ jobs:
           key: godot-mac-${{ runner.arch }}-${{ hashFiles('scripts/ios/config.json', 'scripts/ios/dependencies.mjs') }}
       - name: Verificar Xcode, SDK, editor e templates
         run: bash scripts/ios/setup.sh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Exportar projeto Xcode
         run: bash scripts/ios/generate.sh "${{ inputs.operacao }}"
       - name: Compilar e verificar Release arm64 sem assinatura

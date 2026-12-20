@@ -1,8 +1,15 @@
 extends RefCounted
 
+const Style = preload("res://src/combat/shot_style.gd")
+const Frame = preload("res://src/core/airframe.gd")
 signal sound(cue)
 var pos = Vector2(360,1200)
 var aim = pos
+var previous = pos
+var primary_kind: int
+var support_kind: int
+var primary_color: Color
+var flight_time = 0.0
 var bank = 0.0
 var hp:float
 var max_hp:float
@@ -27,6 +34,9 @@ func _init(data,profile,shots):
 	mods = profile.modifiers()
 	weapon = data.weapons[ship.weapon]
 	support = data.secondary[ship.secondary]
+	primary_kind = Style.for_weapon(ship.weapon)
+	support_kind = Style.for_weapon(ship.secondary)
+	primary_color = Color(weapon.color)
 	ability = data.abilities[ship.ability]
 	crit = data.critical
 	pool = shots
@@ -60,11 +70,15 @@ func activate(foes):
 func slow():
 	return ability.slow if ship.ability == "Singularidade" and duration > 0 else 1.0
 
+func support_position(side: int) -> Vector2:
+	return pos + Vector2(62*side,13+6*sin(flight_time*5))
+
 func tick(dt):
-	var before = pos
+	flight_time += dt
+	previous = pos
 	aim = aim.clamp(Vector2(50,285),Vector2(670,1320))
 	pos = pos.move_toward(aim,ship.speed*dt*(1.0+mods.speed))
-	bank = lerpf(bank,(pos.x-before.x)*.028,.24)
+	bank = lerpf(bank,(pos.x-previous.x)*.028,.24)
 	guard_time = maxf(0,guard_time-dt)
 	duration = maxf(0,duration-dt)
 	cooldown = maxf(0,cooldown-dt)
@@ -80,7 +94,8 @@ func tick(dt):
 		for j in range(int(weapon.count)):
 			var lane = j-(weapon.count-1)*.5
 			var speed = Vector2.UP.rotated(lane*weapon.spread)*weapon.velocity
-			pool.emit_shot(pos+Vector2(lane*19,-34),speed,hit_value,true,Color.GOLD if critical else Color(weapon.color))
+			var origin = pos + Frame.gun(lane,bank)
+			pool.emit_shot(origin,speed,hit_value,true,Color.GOLD if critical else primary_color,false,primary_kind)
 		sound.emit("fire")
 	if support_clock <= 0:
 		support_clock += support.interval
@@ -88,4 +103,5 @@ func tick(dt):
 			var arc = ship.secondary == "Arco"
 			for j in range(3 if arc else 1):
 				var speed = Vector2.UP.rotated(side*(.15*j if arc else .025))*900
-				pool.emit_shot(pos+Vector2(side*62,10),speed,support.hit*(1+mods.aux),true,Color("6d9cff"),ship.secondary == "Míssil")
+				var from = support_position(side) + Vector2.UP*13.0
+				pool.emit_shot(from,speed,support.hit*(1+mods.aux),true,Color("6d9cff"),ship.secondary == "Míssil",support_kind)

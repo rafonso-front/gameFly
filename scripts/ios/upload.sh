@@ -6,8 +6,7 @@ upload_archive() {
   plutil -insert teamID -string "$APPLE_TEAM_ID" "$options"
   plutil -insert signingStyle -string automatic "$options"
   plutil -insert manageAppVersionAndBuildNumber -bool NO "$options"
-  xcodebuild -exportArchive -archivePath "$archive" -exportPath "$work/export" \
-    -exportOptionsPlist "$options" "${auth[@]}" > "$work/export-signed.log" 2>&1 || \
-    fail "Exportação ou upload recusado. Confira contratos, permissões de distribuição, versão, ícone e cadastro do app."
+  run_signed_xcode "exportação e upload" -exportArchive -archivePath "$archive" -exportPath "$work/export" \
+    -exportOptionsPlist "$options" "${auth[@]}"
   echo "Upload concluído para $target $version ($(cat "$work/build")). Confira o processamento no TestFlight."
 }

@@ -12,6 +12,8 @@ echo "$build" > "$work/build"
 project="$work/project"
 cp -R project.godot assets config scenes src "$project/"
 # A equipe real só é injetada na assinatura. A exportação exige um valor.
+# O archive automático usa Apple Development mesmo em Release.
+# A identidade de distribuição é escolhida pelo Xcode em -exportArchive.
 cat > "$project/export_presets.cfg" <<EOF
 [preset.0]
 name="iOS"
@@ -25,6 +27,7 @@ script_export_mode=2
 [preset.0.options]
 application/app_store_team_id="0000000000"
 application/bundle_identifier="$bundle"
+application/code_sign_identity_release="Apple Development"
 application/export_project_only=true
 application/short_version="$version"
 application/version="$build"

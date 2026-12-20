@@ -16,28 +16,35 @@ func _init():
 	material.set_shader_parameter("plating",preload("res://assets/carapace.png"))
 	material.set_shader_parameter("organic",true)
 
-func mesh(model: int, body: int, tint: Color, boss: bool) -> ArrayMesh:
+# Placa articulada com nervura central, fio luminoso e chanfro escuro.
+func _blade(g, side: int, from: Vector3, to: Vector3, z1, z2, paint):
+	var a = Vector3(side*from.x,from.y,z1)
+	var b = Vector3(side*to.x,to.y,z2)
+	var tangent = (b-a).normalized()
+	var normal = Vector3(-tangent.y,tangent.x,0).normalized()
+	var left = normal*from.z
+	var right = normal*to.z
+	var p = a+Vector3.BACK*from.z*.68
+	var q = b+Vector3.BACK*to.z*.68
+	g.quad(a-left,b-right,q,p,paint,CARAPACE)
+	g.quad(p,q,b+right,a+left,paint.darkened(.24),CARAPACE)
+	g.quad(a+left,b+right,b+right*.77,a+left*.77,BONE,RIB)
+	var lift = Vector3.BACK*.35
+	g.quad(p+lift,p+lift-left*.16,q+lift-right*.16,q+lift,LAVA,FIRE)
+
+func mesh(model: int, body: int, tint: Color, frame) -> ArrayMesh:
 	var g = Geometry.new(model,body)
-	var claws = 2+model%3 if not boss else 5
-	var sweep = Frame.SWEEPS[model]
-	var span = Frame.SPANS[body]-3
+	var boss = frame.boss
 	var paint = tint.lightened(0.20)
 	for side in [-1,1]:
-		var shoulder = Vector3(12*side,16,6)
-		var rear = Vector3(11*side,-21,5)
-		var wrist = Vector3(span*side,sweep,9)
-		for j in range(claws):
-			var t = j/float(claws-1)
-			var joint = shoulder.lerp(rear,t)
-			var bend = joint.lerp(wrist,0.66)
-			bend.y += 14-29*t
-			bend.z += 8
-			var blade = wrist+Vector3(-t*side*15,14-36*t,0)
-			var edge = Vector3(0,7.5,0)
-			g.quad(joint+edge,bend+edge,bend-edge,joint-edge,paint,CARAPACE)
-			g.triangle(bend+edge,bend-edge,blade,paint,CARAPACE)
-			g.triangle(joint,bend,bend-edge*0.4,VOID,RIB)
-			g.triangle(bend,bend+edge*0.28,blade,LAVA,FIRE)
+		for arm in frame.arms:
+			_blade(g,side,arm[0],arm[1],5,11,paint)
+			_blade(g,side,arm[1],arm[2],11,3,paint)
+			var joint = arm[1]
+			var r = joint.z
+			var y = joint.y
+			g.shell(joint.x*side,13,[[y+r,.5,1],[y,r,r*.79],[y-r,.5,1]],VOID,RIB)
+			g.strip(joint.x*side,y,14+r*.79,r*.55,r,Color("ff784c"),FIRE)
 		var x = Frame.engine_x(body)*side
 		g.shell(x,5,[[24,0.4,0],[4,9,13],[-12,10,14],[-27,8,7],[-42,1,1]],paint,CARAPACE)
 		g.shell(x,15,[[12,1,1],[0,6,6],[-14,5,6],[-25,0.4,1]],VOID,RIB)

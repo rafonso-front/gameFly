@@ -29,24 +29,29 @@ static func enter(start: Vector2, delta: Vector2, radius: float) -> float:
 var discs: Array[Vector3] = []
 var bound = 0.0
 
-func _init(model: int, body: int, scale_factor: float):
+func _init(model: int, body: int, scale_factor: float, frame):
 	_disc(0,0,14+body,scale_factor)
 	_disc(0,17,10,scale_factor)
 	_disc(0,32,7,scale_factor)
 	_disc(0,43+model*0.65,4.0,scale_factor)
 	_disc(0,-20,12,scale_factor)
 	_disc(0,-32,7,scale_factor)
-	var wing = Frame.SPANS[body]-3
-	var tip = Frame.SWEEPS[model]
 	for side in [-1,1]:
 		var jet = side*Frame.engine_x(body)
 		_disc(jet,6,8,scale_factor)
 		_disc(jet,-10,10,scale_factor)
 		_disc(jet,-26,8,scale_factor)
 		_disc(jet,-36,5,scale_factor)
-		_disc(side*29,tip*0.35-6,13,scale_factor)
-		_disc(side*lerpf(29,wing,0.5),tip*0.68-3,11,scale_factor)
-		_disc(side*wing,tip,8,scale_factor)
+		_disc(side*8,36,4,scale_factor)
+		_disc(side*8,44+model,3,scale_factor)
+		for arm in frame.arms:
+			for i in range(2):
+				var a: Vector3 = arm[i]
+				var b: Vector3 = arm[i+1]
+				for j in range(5):
+					var p = a.lerp(b,j*.2)
+					_disc(side*p.x,p.y,p.z,scale_factor)
+			_disc(side*arm[2].x,arm[2].y,arm[2].z,scale_factor)
 
 func _disc(x: float, y: float, r: float, factor: float):
 	var disc = Vector3(x,y,r)*factor

@@ -19,12 +19,12 @@ func _init():
 	material.shader = preload("res://src/effects/plating.gdshader")
 	material.set_shader_parameter("plating",preload("res://assets/hull_plating.png"))
 
-func mesh(model: int, body: int, paint: Color, hostile=false, boss=false) -> ArrayMesh:
-	var key = [model, body, paint, hostile, boss]
+func mesh(model: int, body: int, paint: Color, alien=null) -> ArrayMesh:
+	var key = [model, body, paint, alien.family if alien != null else -1]
 	if cache.has(key):
 		return cache[key]
-	if hostile:
-		cache[key] = invaders.mesh(model,body,paint,boss)
+	if alien != null:
+		cache[key] = invaders.mesh(model,body,paint,alien)
 		return cache[key]
 	var geo = Geometry.new(model,body)
 	var glow = Color("96ff46") if model == 0 and body == 1 else Color("11daff")

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Patterns = preload("res://src/combat/patterns.gd")
+const Alien = preload("res://src/core/alien_frame.gd")
 const Hit = preload("res://src/combat/hit_geometry.gd")
 const Director = preload("res://src/combat/director.gd")
 signal defeated(pos, radius)
@@ -27,7 +28,8 @@ func _init(catalog, index, models, pilot, bullets):
 	pool = bullets
 
 func spawn(kind, anchor, offset, variant=0, entry=2):
-	var boss = kind >= 12
+	var frame = Alien.new(kind,variant)
+	var boss = frame.boss
 	var stats = data.enemies[kind%12]
 	var hp = sector.boss_hp if boss else sector.armor*stats.hp*[.72,.52,.9][variant]
 	var uid = kind+variant*100
@@ -36,15 +38,15 @@ func spawn(kind, anchor, offset, variant=0, entry=2):
 	var size = 2.38 if boss else 0.65
 	var spawn_point = Vector2([-100,820,anchor.x][entry],-160)
 	var foe = {"pos":spawn_point,"slot":anchor,"age":-offset,
-		"previous":spawn_point,"hull":Hit.new(model,body,size),"scale":size,
+		"previous":spawn_point,"hull":Hit.new(model,body,size,frame),"scale":size,
 		"kind":kind,"hp":hp,"max_hp":hp,"rounds":0,"uid":uid,"entry":entry,
 		"variant":variant,"laser":0.0,"beam_x":0.0,
 		"pattern":kind if boss else int(stats.pattern),
 		"timer":1.5+offset,"radius":108 if boss else 32,
 		"velocity":260+stage*16 if boss else stats.speed}
 	foes.append(foe)
-	var paint = ["e34537","c474ff","fbb947","e85693","70cfab","aebee3"][kind%6]
-	view.spawn(uid,model,body,paint,true,boss)
+	var paint = Alien.PAINT[kind%Alien.PAINT.size()]
+	view.spawn(uid,model,body,paint,frame)
 	view.pose(uid,foe.pos,size,0,PI)
 
 func next_wave():
@@ -52,7 +54,7 @@ func next_wave():
 		for unit in plan[wave]:
 			spawn(unit.family,unit.point,unit.arrival,unit.variant,unit.entry)
 	elif wave == plan.size():
-		spawn(12+stage,Vector2(360,328),0)
+		spawn(12+stage,Vector2(360,402),0)
 	else:
 		complete = true
 		return
@@ -82,7 +84,8 @@ func tick(dt):
 		var t = foe.age
 		var drift = Patterns.path(foe.pattern,t*(1+.11*foe.variant))
 		var dest = foe.slot + drift*(1.0 if boss else .47)
-		dest.x = clampf(dest.x,45,675)
+		dest.x = clampf(dest.x,48,672)
+		dest.y = clampf(dest.y,263,1040)
 		foe.previous = foe.pos
 		foe.pos = Director.approach(foe,t,dest)
 		var bank = clampf((foe.pos.x-foe.previous.x)*0.04,-0.35,0.35)

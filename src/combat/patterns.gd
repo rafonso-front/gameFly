@@ -8,7 +8,7 @@ static func path(kind:int, t:float) -> Vector2:
 		2: return Vector2(0,100*sin(1.7*t))
 		3: return Vector2(104*sin(t),220*pow(sin(t),8))
 		4: return Vector2(78*sin(1.3*t),60*sin(2.6*t))
-		5: return Vector2(72*cos(3*t),34*t)
+		5: return Vector2(72*cos(3*t),210*(1.0-cos(t*.42)))
 		6: return Vector2(92*asin(sin(t*2))*.63,0)
 		7: return Vector2(36*sin(4*t),64*cos(1.4*t))
 		8: return Vector2(24*sin(t),480*pow(sin(t*.9),12))

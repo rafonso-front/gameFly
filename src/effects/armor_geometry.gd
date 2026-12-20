@@ -15,7 +15,7 @@ func triangle(a: Vector3, b: Vector3, c: Vector3, tint: Color, finish: int):
 		return
 	# Frente no sentido horário, normal para a câmera em +Z.
 	var flip = n.z > 0.0
-	surface.set_normal((-n if flip else n).normalized())
+	surface.set_normal((n if flip else -n).normalized())
 	surface.set_color(tint.srgb_to_linear())
 	surface.set_uv2(Vector2(float(finish), 0.0))
 	_vertex(a)

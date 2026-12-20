@@ -100,4 +100,4 @@ func _advance_sparks(dt: float):
 		m.velocity *= maxf(0.0,1.0-3.0*dt)
 		var axis = m.velocity.normalized() if not m.velocity.is_zero_approx() else Vector2.UP
 		var scale_factor = 1.0-fade*fade if m.ring else 0.46+0.54*fade
-		lights.put(m.pos,axis,m.width*scale_factor,m.length*scale_factor,m.color,Color(float(m.ring),fade,0,0))
+		lights.put(m.pos,axis,m.width*scale_factor,m.length*scale_factor,m.color,Color(1.0 if m.ring else 0.0,fade,0,0))

@@ -29,9 +29,9 @@ func _ready():
 		lamp.light_energy = 1.65
 		world.add_child(lamp)
 
-func spawn(id, model, body, paint, hostile=false, boss=false):
+func spawn(id, model, body, paint, alien=null):
 	var item = MeshInstance3D.new()
-	item.mesh = builder.mesh(int(model),int(body),Color(paint),hostile,boss)
+	item.mesh = builder.mesh(int(model),int(body),Color(paint),alien)
 	world.add_child(item)
 	models[id] = item
 
